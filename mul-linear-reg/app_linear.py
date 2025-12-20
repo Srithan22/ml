@@ -5,10 +5,9 @@ from backend import train_model
 
 st.set_page_config(page_title="Multiple Linear Regression", layout="centered")
 
-# Load CSS
-with open("style.css") as f:
-    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
+import os
+import streamlit as st
 # Cache backend
 @st.cache_resource
 def load_model():
