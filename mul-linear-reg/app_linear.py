@@ -19,6 +19,8 @@ def load_model():
 
 model, scaler, df, feature_names, r2, rmse = load_model()
 
+# Brand tag
+st.markdown('<div class="brand-tag">vecna solutions</div>', unsafe_allow_html=True)
 
 # Header
 st.markdown(
@@ -81,4 +83,20 @@ mean_vals = df.mean(numeric_only=True)
 X_line = np.column_stack([
     bill_range,
     np.full_like(bill_range, mean_vals["size"]),
-    np.full_like(bill_range, mean_vals.get("d_
+    np.full_like(bill_range, mean_vals.get("day_Fri", 0)),
+    np.full_like(bill_range, mean_vals.get("day_Sat", 0)),
+    np.full_like(bill_range, mean_vals.get("day_Sun", 0)),
+    np.full_like(bill_range, mean_vals.get("time_Dinner", 0))
+])
+
+X_line_scaled = scaler.transform(X_line)
+y_line = model.predict(X_line_scaled)
+
+fig, ax = plt.subplots()
+ax.scatter(df["total_bill"], df["tip"], alpha=0.35)
+ax.plot(bill_range, y_line, color="red", linewidth=3)
+ax.set_xlabel("Total Bill")
+ax.set_ylabel("Tip")
+ax.set_title("Multiple Linear Regression (Visualized as Linear)")
+
+st.pyplot(fig)
