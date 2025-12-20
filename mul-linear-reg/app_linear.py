@@ -1,23 +1,25 @@
 import streamlit as st
 import numpy as np
+import matplotlib.pyplot as plt
+import os
 
 from backend import train_model
 
 st.set_page_config(page_title="Multiple Linear Regression", layout="centered")
 
+# Load CSS safely
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(BASE_DIR, "style.css")) as f:
+    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
-import os
-import streamlit as st
 # Cache backend
 @st.cache_resource
 def load_model():
     return train_model()
 
 model, scaler, df, feature_names, r2, rmse = load_model()
-st.markdown(
-    '<div class=" brand-tag">vecna solutions</div>',
-    unsafe_allow_html=True
-)
+
+
 # Header
 st.markdown(
     """
@@ -29,25 +31,23 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# Dataset preview
+# Dataset
 st.subheader("Dataset Preview")
 st.dataframe(df.head())
 
 # Metrics
-col1, col2 = st.columns(2)
-col1.metric("R² Score", f"{r2:.3f}")
-col2.metric("RMSE", f"{rmse:.2f}")
+c1, c2 = st.columns(2)
+c1.metric("R² Score", f"{r2:.3f}")
+c2.metric("RMSE", f"{rmse:.2f}")
 
-# User inputs
+# Inputs
 st.subheader("Enter Details")
 
 total_bill = st.number_input("Total Bill", min_value=0.0)
 size = st.number_input("Table Size", min_value=1, step=1)
-
 day = st.selectbox("Day", ["Fri", "Sat", "Sun"])
 time = st.selectbox("Time", ["Lunch", "Dinner"])
 
-# Encode input
 input_data = np.array([[
     total_bill,
     size,
@@ -57,7 +57,6 @@ input_data = np.array([[
     1 if time == "Dinner" else 0
 ]])
 
-# Prediction
 if st.button("Predict Tip"):
     input_scaled = scaler.transform(input_data)
     prediction = model.predict(input_scaled)
@@ -70,3 +69,16 @@ if st.button("Predict Tip"):
         """,
         unsafe_allow_html=True
     )
+
+# ------------------------------
+# 📈 MULTIPLE LR → LINEAR LOOK
+# ------------------------------
+
+bill_range = np.linspace(df["total_bill"].min(), df["total_bill"].max(), 100)
+
+mean_vals = df.mean(numeric_only=True)
+
+X_line = np.column_stack([
+    bill_range,
+    np.full_like(bill_range, mean_vals["size"]),
+    np.full_like(bill_range, mean_vals.get("d_
