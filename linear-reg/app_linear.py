@@ -1,14 +1,20 @@
 import streamlit as st
 import matplotlib.pyplot as plt
+import os
+import streamlit as st
 
 from backend import train_model
 
 # Page config
 st.set_page_config(page_title="Linear Regression", layout="centered")
 
-# Load CSS
-with open("style.css") as f:
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CSS_PATH = os.path.join(BASE_DIR, "style.css")
+
+with open(CSS_PATH) as f:
     st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
 
 # Train model (backend call)
 model, scaler, df, r2, rmse = train_model()
