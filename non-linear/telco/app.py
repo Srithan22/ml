@@ -5,7 +5,7 @@ from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
-
+import os
 # ---------------------------------
 # App Title
 # ---------------------------------
@@ -17,7 +17,13 @@ st.write("This app predicts customer churn using Logistic Regression")
 # ---------------------------------
 @st.cache_data
 def load_data():
-    df = pd.read_csv("WA_Fn-UseC_-Telco-Customer-Churn.csv")
+
+
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    data_path = os.path.join(BASE_DIR, "WA_Fn-UseC_-Telco-Customer-Churn.csv")
+
+    df = pd.read_csv(data_path)
+
     return df
 
 df = load_data()
